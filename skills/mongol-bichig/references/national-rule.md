@@ -110,6 +110,13 @@ word, not as a rule to check mechanically.
 - A syllabic abbreviation is one word and ignores harmony (МОНЦАМЭ).
 - A Mongolian initialism is written letter by letter with a space between,
   each consonant given the vowel it has in its own word (НҮБ).
+  **This knowledge base closes each piece with nirugu U+180A** (repository
+  owner, 2026-11-24): the first letter of each word with the vowel after it,
+  then U+180A, then a space before the next. ХХК (Хязгаарлагдмал Хариуцлагатай
+  Компани) is `qi_ qa_ kho_`; ЗГ (Засгийн газар) is `za_ γa_` (`_` is U+180A in
+  `toScript`). Never a ZWJ: fonts made to the Chinese standard draw ZWJ as a
+  box, while every font draws the nirugu as the stem it is. See "ZWJ / ZWNJ /
+  nirugu" in `encoding-model.md`.
 - An internationally known Latin abbreviation may stay Latin (UNESCO).
 - A patronymic initial is the first consonant with its vowel, or the vowel
   alone, set off from the name by a dot.

@@ -175,6 +175,16 @@ patronymic abbreviation (initial syllable/letter of the father's name). Also
 a nonbreaking compound-word separator (altan-agula type). Never flag it; a
 word-final nirugu also legitimizes vowel-less abbreviation "words".
 
+**Every abbreviation is written with the nirugu, never ZWJ** (repository
+owner, 2026-11-24): each word's first letter with the vowel after it, then
+U+180A, then a space: ХХК → `qi_ qa_ kho_`, ЗГ (Засгийн газар) → `za_ γa_`.
+Some fonts made to the Chinese standard draw ZWJ as a visible box, so a letter
+held in its initial form by ZWJ (`<letter 200D>`, the older
+letter + ZWJ + U+1802 way of writing ЗХУ) shows a box beside it; the nirugu
+joins exactly as ZWJ does and is drawn as a stem everywhere. The same goes for
+a lone letter shown in its initial form, such as an avatar's initial: letter
++ U+180A. Rule in `national-rule.md` §3.1.
+
 ## UTN #57 in brief
 
 - **v4 (2024-08-14) is the last PDF on unicode.org** — maintenance formally

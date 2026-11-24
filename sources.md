@@ -122,6 +122,11 @@ of 2026-07.
   `dotless` condition in `variants.json` and `locales.json`, and the shapes
   were measured with hb-shape on Noto Sans Mongolian 3.103. See "SHA before
   I" in `references/variation-sequences.md`.
+- Abbreviations closed by nirugu, never ZWJ (2026-11-24): the repository
+  owner's ruling, with ХХК (`qi_ qa_ kho_`) and ЗГ (`za_ γa_`) as the cases,
+  after ZWJ showed as a box in fonts made to the Chinese standard. See
+  "Abbreviations and numbers" in `references/national-rule.md` and "ZWJ / ZWNJ
+  / nirugu" in `references/encoding-model.md`.
 
 ## Downstream research
 

@@ -118,9 +118,12 @@ that band. `no-pua` offers the same reading as a fix, run by run.
 
 At a **word boundary** a joiner is legitimate and `zwj-zwnj` says nothing: the
 core spec (16.0 §13.5) sanctions ZWJ/ZWNJ for selecting a positional form in
-isolation — `<1820 200D>` initial, `<200D 1820>` final — which is how bichig
-writes abbreviations (ЗХУ is each letter + ZWJ + U+1802). Emoji sequences are
-untouched for the same structural reason.
+isolation — `<1820 200D>` initial, `<200D 1820>` final — which is how older
+text writes abbreviations (ЗХУ as each letter + ZWJ + U+1802). Emoji sequences
+are untouched for the same structural reason. New text writes an abbreviation
+with the nirugu instead, each word's first syllable + U+180A + a space
+(ХХК → `qi_ qa_ kho_`): some fonts made to the Chinese standard draw ZWJ as a
+box (mongol-bichig `encoding-model.md`, repository owner 2026-11-24).
 
 ### Modes
 
