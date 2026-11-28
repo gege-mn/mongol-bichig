@@ -37,7 +37,9 @@ A minor number because a new subpath is added; nothing that exists changes.
     still being typed: its last letter is dropped because it is drawn in final
     form, a suffix still being typed is left out, and a stem ending on a
     connector stays a prefix (before a chachlag its last letter changes). A query word with punctuation or digits
-    inside keeps all its bichig runs, as one phrase.
+    inside keeps all its bichig runs, as one phrase. A suffix is found
+    whether the text joins it by MVS or NNBSP or sets it off with a plain
+    space: the query looks for both spacings, and the index keeps what was drawn.
 - Measured: both national-standard Hudum suites, 3,684 of 3,689 cases as the
   standard expects (the five others are NNBSP kept as a space and an FVS before a
   chachlag MVS; four of them are drawn as Noto Sans Mongolian 3.100 draws them). Against

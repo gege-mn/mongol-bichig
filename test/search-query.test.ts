@@ -192,3 +192,31 @@ describe('audit regressions', () => {
     );
   });
 });
+
+describe('a suffix set off by a plain space', () => {
+  const MVS = String.fromCodePoint(0x180e);
+  const joined = `${script('nom')}${MVS}${script('un')}`;
+  const spaced = `${script('nom')} ${script('un')}`;
+  const db = new DatabaseSync(':memory:');
+  db.exec('CREATE VIRTUAL TABLE search USING fts5(text, shape)');
+  const insert = db.prepare('INSERT INTO search (rowid, text, shape) VALUES (?, ?, ?)');
+  [joined, spaced, script('naran'), script('nar')].forEach((text, i) => {
+    insert.run(i + 1, foldText(text), shapeKey(text));
+  });
+  const find = db.prepare('SELECT rowid FROM search WHERE search MATCH ? ORDER BY rowid');
+  const search = (query: string): number[] =>
+    find.all(fts5Match(query)).map((row) => Number(row.rowid));
+
+  it('is drawn, and keyed, apart from the suffix joined by MVS', () => {
+    expect(shapeKey(spaced)).not.toBe(shapeKey(joined));
+  });
+
+  it('is found by the joined query, and the joined text by the spaced query', () => {
+    expect(search(joined)).toEqual([1, 2]);
+    expect(search(spaced)).toEqual([1, 2]);
+  });
+
+  it('leaves alone a word that only looks like a suffix when nothing comes before it', () => {
+    expect(search(script('nar'))).toEqual([4]);
+  });
+});

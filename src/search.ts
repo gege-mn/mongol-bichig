@@ -47,6 +47,7 @@
 
 import { MVS } from './chars.js';
 import { shapeHudum, unitsOf } from './shape.js';
+import { connectorSuffixes } from './suffixes.js';
 
 /** Bump when a key or a presentation could change for the same text; then rebuild them all. */
 export const SHAPE_KEY_VERSION = 1;
@@ -288,6 +289,33 @@ const COLUMN = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const quoted = (tokens: string, prefix: boolean): string =>
   `"${tokens.replaceAll('"', '""')}"${prefix ? ' *' : ''}`;
 
+// A suffix typed after a plain space draws as a word of its own, so a text that spaces its
+// suffixes keys them apart from the same text joined by MVS. The index keeps what was drawn; a
+// query looks for both. Only the registry's connector suffixes count, keyed so look-alike
+// spellings of a suffix count too.
+let SUFFIX_KEYS: ReadonlySet<string> | undefined;
+const isSuffix = (word: string): boolean => {
+  SUFFIX_KEYS ??= new Set(connectorSuffixes.map((s) => shapeKey(s.sequence)));
+  const key = shapeKey(word);
+  return key !== '' && !key.includes(' ') && SUFFIX_KEYS.has(key);
+};
+
+const phraseOf = (words: readonly QueryWord[]): string => words.flatMap((w) => w.tokens).join(' ');
+
+/** The other spellings of a query word to look for in the shape column, as phrases. */
+function spacings(word: string, before: string | undefined): string[] {
+  const out: string[] = [];
+  // Joined by MVS or NNBSP in the query: also as the same pieces set off by spaces.
+  if (/[\u180E\u202F]/.test(word))
+    out.push(phraseOf(queryWords(word.replace(/[\u180E\u202F]/g, ' '))));
+  // A suffix set off by a space in the query: also as it draws joined to the word before.
+  if (before !== undefined && isSuffix(word)) {
+    const joined = queryWords(`${before}${MVS}${word}`).at(-1)?.tokens.at(-1);
+    if (joined) out.push(joined);
+  }
+  return out.filter((p) => p !== '');
+}
+
 /**
  * An FTS5 MATCH expression for a query of any scripts. Every word must be found: a bichig word
  * in the shape column or the text column as written, any other word in the
@@ -313,8 +341,11 @@ export function fts5Match(query: string, options: Fts5Options = {}): string {
     // side by side, so they are one phrase.
     const drawn = queryWords(word, { prefix });
     if (drawn.length) {
-      const tokens = drawn.flatMap((d) => d.tokens).join(' ');
+      const tokens = phraseOf(drawn);
       either.push(`{${shape}} : ${quoted(tokens, drawn.at(-1)?.prefix === true)}`);
+      if (!prefix)
+        for (const other of new Set(spacings(word, words[i - 1])))
+          if (other !== tokens) either.push(`{${shape}} : ${quoted(other, false)}`);
     }
     if (either.length)
       parts.push(either.length === 1 ? (either[0] ?? '') : `(${either.join(' OR ')})`);

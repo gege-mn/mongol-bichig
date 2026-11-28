@@ -98,8 +98,14 @@ What the key deliberately ignores, and its known gaps:
 - **Runs longer than `MAX_WORD_LENGTH`** (256 code points) get no key.
   Shaping time grows with the square of a run's length, so without the cap
   one hostile 100,000-letter "word" costs 30 s of CPU. No word comes close.
-- **A suffix set off by a plain space** is keyed as a separate word, and
-  NFKC turns NNBSP into such a space: never normalise before keying.
+- **A suffix set off by a plain space** draws as a word of its own and is
+  indexed so: the index keeps what was drawn. `fts5Match` looks for both
+  spacings instead. A query joined by MVS or NNBSP also matches the pieces
+  set off by spaces, and a query word that is a registry connector suffix
+  also matches the form it takes joined to the word before. Many real words
+  are spelled like a suffix (nar "sun", tür, tai, ban), which is why the
+  index is not rewritten. NFKC turns NNBSP into such a space: never
+  normalise before keying.
 - **Todo, Sibe, Manchu and Ali Gali letters** are not shaped, only keyed by
   code point.
 
