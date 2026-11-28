@@ -4,89 +4,46 @@ The single source of truth for traditional Mongolian script across the gege
 tools: the knowledge base (`skills/mongol-bichig/references/`, source-cited),
 the installable agent skills (`skills/`), and the npm package
 `@gege-mn/mongol-bichig` — the suffix registry, Classical romanization and
-Unicode character classes.
+Unicode character classes. gege-linter and gege-converter read their shared
+facts from here. **A fact that belongs to the script belongs here**, not in a
+consumer.
 
-Consumers: **gege-linter** validates bichig text, **gege-converter** generates
-it. Both read their shared facts from here rather than keeping private copies.
-That is the whole point of this repository — the suffix registry had already
-been forked once, and `romanize.ts` drifted within a day of being copied.
-**A fact that belongs to the script belongs here**, not in a consumer.
+## Commands
 
-<!-- Maintainer note: block-level HTML comments are stripped before this file
-     reaches Claude's context, so notes like this cost zero tokens.
-     Keep this file under ~80 lines. The references/ table below is a map, not
-     content: paths are backticked so they are read on demand, never @imported
-     (imports load eagerly and would pull the whole knowledge base into every
-     session). -->
+`pnpm run build` · `pnpm run typecheck` · `pnpm run test` · `pnpm run lint`.
+`pnpm run build:review` regenerates the review page, `pnpm run gen:fvs` the FVS
+table, `pnpm run gen:shaping` the Hudum shaping data for `/search`, `pnpm run font:check`
+checks a font against the rubric, and `pnpm run build && node scripts/search-oracle.mjs --words DIR`
+checks the search shaping against HarfBuzz and Noto.
 
-## Never run `npm publish`
+## Rules that hold in every session
 
-**Publishing belongs to the repository owner, never an agent.** The registry
-requires an OTP an agent cannot supply, so an attempt fails at best and
-half-releases at worst. An agent *may* bump the version, write the CHANGELOG,
-run `bun run build && bun run typecheck && bun run test`, confirm `bun pm pack --dry-run`
-ships the right files, and then report that the release is ready — and stop
-there.
+- **Never publish.** The registry needs an OTP an agent cannot supply. Bump the
+  version, write the CHANGELOG, run build, typecheck and test, confirm
+  `pnpm pack --dry-run`, then report it ready. Consumers only see a change once
+  it is published (no workspace link), so report that state precisely.
+- **Zero runtime dependencies**, permanently.
+- **Never type invisible characters as literals** (MVS, NNBSP, FVS1–4,
+  ZWJ/ZWNJ, nirugu, BOM): `\uXXXX` in code, `U+XXXX` or `[MVS]` in the
+  reference documents. `test/no-invisible-literals.test.ts` checks both.
+- Classical forms in data are **romanization**, never bichig literals;
+  `src/romanize.ts` is the only place that turns them into script.
+- `skills/bichig-review/assets/review.html` is generated from `review/`: edit
+  there, rebuild, commit both.
+- **When the reference documents and the package disagree, the documents win**
+  and the package is the bug. `sources.md` pins every claim's provenance.
+- Encodings and converters may be named as technical artifacts; company names,
+  service domains and anything reading as credit never appear.
 
-This matters more here than in the consumers: a change to this package is not
-usable downstream until it is published, because both consumers resolve it from
-the registry and there is no workspace link. So "ready to publish" is a state
-worth reaching and reporting precisely.
+## Docs
 
-## Conventions
+Read on demand, not by default.
 
-- Package manager: pnpm on CI, servers and other machines (`pnpm-lock.yaml` is
-  committed); on the main Mac, which has no node/pnpm, use Bun — `bun install`,
-  `bun run <script>` (never bare `bun build`/`bun test`), `bunx`. After any
-  dependency change under Bun run `bun run lock`. Never npm/npx.
-- Biome (2-space indent, single quotes, width 100), Vitest, plain
-  `tsc` to `dist/` plus `scripts/emit-json.mjs` for the JSON export. **Zero
-  runtime dependencies**, and it must stay that way — both consumers advertise
-  this package as their only dependency.
-- **Never type invisible characters as literals** (MVS U+180E, NNBSP U+202F,
-  FVS1–4, ZWJ/ZWNJ, nirugu, BOM): always `\uXXXX` escapes. Visible bichig
-  letters may appear literally. `test/no-invisible-literals.test.ts` enforces
-  this over `src/`, `test/`, `scripts/` **and the reference documents**, which
-  use `U+XXXX` or `[MVS]` prose notation instead.
-- Classical forms are written in **romanization**, never as bichig literals, so
-  data rows are auditable by eye and diff readably. `src/romanize.ts` is the
-  single place that turns them into script.
-- Do not name vendors, products or services in connection with harvested data
-  or as attribution. Naming an **encoding or converter as a technical
-  artifact** is fine — Tungaamal, Menksoft PUA, Saiyin and the rest are what
-  the reference documents are *about*. What stays out: company names, service
-  domains, and anything that reads as credit.
+- `docs/conventions.md` — releasing, code and data conventions, the review page, the NNBSP→MVS and FVS-validation facts
+- `sources.md` — the provenance of a claim, or the list of open items
+- `research/cyrillic-conversion-landscape.md` — the build-vs-adopt survey; converter landscape
 
-## The review page
-
-`skills/bichig-review/assets/review.html` is generated: edit `review/`, run
-`bun run build:review`, commit both. Editor tools can decode a typed `\uXXXX` into
-the literal character; `bun run test` catches it.
-
-## What is authoritative
-
-`sources.md` pins the provenance of every claim. The reference documents are
-the long form; the package is the machine-readable subset. **When they
-disagree, the documents win and the package is the bug.**
-
-Two facts worth having without a lookup:
-
-- **Unicode 16.0 (Sept 2024) moved the suffix connector from NNBSP (U+202F) to
-  MVS (U+180E)** — core spec ch. 13.5, unchanged through 18.0. It changed zero
-  UCD properties and is absent from the release notes, so the model lives in
-  core-spec prose and font GSUB alone.
-- **For FVS validation use mongfontbuilder's Hudum (MNG) locale**, shipped
-  as `hudumFvs`/`fvsStatus` and generated by `bun run gen:fvs`. Unicode 18.0
-  synchronized UCD `StandardizedVariants.txt` with the Chinese standards, so
-  the two now agree. The UCD still has no writing-system field: on its own it
-  would accept Manchu-only forms in Hudum text. Use it to explain a
-  rejection, never to decide one.
-
-## Read on demand
-
-Do not read these by default — that is the point of keeping them out of this
-file. Open one when its topic actually comes up. The first block is under
-`skills/mongol-bichig/references/`; the last two are at the repo root.
+The knowledge base, under `skills/mongol-bichig/references/`:
 
 | File | Read it when |
 |---|---|
@@ -95,10 +52,10 @@ file. Open one when its topic actually comes up. The first block is under
 | `suffixes.md` | the normative source for the suffix registry; a suffix correction starts here |
 | `variation-sequences.md` | FVS validity, the Hudum valid-FVS table, `fvs-unregistered` |
 | `orthography.md` | spelling rules, vowel harmony, o/ö, Tier-3 rule ideas |
+| `national-rule.md`, `national-rule-suffixes.md` | the 2026 national orthography rule and what it says about suffixes |
 | `legacy-encodings.md` | PUA, Menksoft, input methods — where broken text comes from |
 | `fonts-and-rendering.md` | shaping, or "why does it look wrong"; has hb-shape measurements |
-| `font-conformance.md` | whether a font passes: the rubric, `bun run font:check`, the fonts measured and their licences |
+| `font-conformance.md` | whether a font passes: the rubric, `pnpm run font:check`, the fonts measured and their licences |
 | `encoding-history.md` | why a decision was made the way it was (1987 → Unicode 18) |
 | `script-styles.md` | Todo, Sibe, Manchu, Ali Gali, and the `wrong-block` rule |
-| `sources.md` | the provenance of a claim, or the list of open items |
-| `research/cyrillic-conversion-landscape.md` | the build-vs-adopt survey; converter landscape |
+| `search.md` | search keys, letters drawn alike, database recipes; the `/search` subpath |

@@ -24,4 +24,4 @@ Hudum allows.
 
 To update: replace both files from the new version, change the version in the
 file names, this README, `scripts/gen-fvs.mjs` and `sources.md`, then run
-`bun run gen:fvs` and `bun run test`.
+`pnpm run gen:fvs` and `pnpm run test`.

@@ -6,7 +6,7 @@ The single source of truth for traditional Mongolian script (Mongol bichig,
 | Face | What | Who it's for |
 |---|---|---|
 | **Knowledge base** | [`skills/mongol-bichig/references/`](skills/mongol-bichig/references/) — nine source-cited documents on the encoding model, history, variation sequences, script styles, suffixes, legacy encodings, fonts and orthography | humans |
-| **Agent skills** | [`skills/`](skills/) — `mongol-bichig` (the encoding), `gege-linter` (validation) and `bichig-review` (a reader reviews an app's strings in a local page, the agent applies the result); installable with `npx skills add gege-mn/mongol-bichig` | coding agents |
+| **Agent skills** | [`skills/`](skills/) — `mongol-bichig` (the encoding), `gege-linter` (validation) and `bichig-review` (a reader reviews an app's strings in a local page, the agent applies the result); installable with `pnpx skills add gege-mn/mongol-bichig` | coding agents |
 | **npm package** | `@gege-mn/mongol-bichig` — the suffix registry, Classical romanization and Unicode character classes | code |
 
 Nothing here is specific to one tool. [gege-linter][linter] validates bichig
@@ -20,7 +20,7 @@ repository exists — the suffix registry had already been forked once.
 ## Install
 
 ```sh
-npx skills add gege-mn/mongol-bichig   # the skills — pick which at install time
+pnpx skills add gege-mn/mongol-bichig  # the skills — pick which at install time
 pnpm add @gege-mn/mongol-bichig        # the data and primitives
 ```
 
@@ -101,7 +101,7 @@ Four properties, each enforced by a test rather than by discipline:
 3. **Nothing is invented.** Every entry must appear somewhere in the reference
    document, including the 15 that are described in prose rather than
    tabulated.
-4. **The FVS registry is generated, never typed.** `bun run gen:fvs` compiles
+4. **The FVS registry is generated, never typed.** `pnpm run gen:fvs` compiles
    it from the vendored mongfontbuilder data and UCD 18.0. `test/fvs.test.ts`
    fails if the file is stale, if the two sources stop agreeing, or if the
    table in `references/variation-sequences.md` disagrees with the data.

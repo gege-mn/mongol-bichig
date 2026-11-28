@@ -21,7 +21,7 @@ const triple = (r: { base: number; position: string; fvs: number }): string =>
 const pair = (r: { base: number; fvs: number }): string => `${r.base.toString(16)} ${r.fvs}`;
 
 describe('src/data/fvs.ts', () => {
-  it('matches a fresh derivation from the vendored data (run `bun run gen:fvs`)', () => {
+  it('matches a fresh derivation from the vendored data (run `pnpm run gen:fvs`)', () => {
     const fresh = deriveFvs();
     expect(hudumFvsRows).toEqual(fresh.hudum);
     expect(otherWritingSystemFvsRows).toEqual(fresh.otherWritingSystems);

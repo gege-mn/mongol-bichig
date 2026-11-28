@@ -16,7 +16,7 @@ companion **mongol-bichig** skill in this repo.
 ## CLI
 
 ```sh
-pnpm dlx @gege-mn/gege-linter file.txt          # or: npx @gege-mn/gege-linter
+pnpx @gege-mn/gege-linter file.txt              # lint
 gege-linter --fix file.txt                      # apply mechanical fixes in place
 gege-linter --json file.txt                     # machine-readable (best for agents)
 cat file.txt | gege-linter -                    # stdin

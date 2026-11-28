@@ -14,7 +14,7 @@ them. They are the living form of UTN #57 and the data Noto Sans Mongolian
 Not part of the published package: `package.json` `files` ships `dist` and
 `data` only. They are here so that FVS validation is derived from a pinned
 file rather than from a table retyped out of a PDF. `scripts/gen-fvs.mjs`
-compiles `variants.json` into `src/data/fvs.ts`; re-run it (`bun run gen:fvs`)
+compiles `variants.json` into `src/data/fvs.ts`; re-run it (`pnpm run gen:fvs`)
 after an update. Schema traps (key `"0"` is *not* FVS0) are in
 `skills/mongol-bichig/references/variation-sequences.md`.
 
