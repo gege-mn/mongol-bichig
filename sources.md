@@ -81,6 +81,15 @@ Full narrative in `references/encoding-history.md`. The load-bearing documents:
 | W3C **MLREQ** (Mongolian Layout Requirements) | republished **2025-07-10** | 2026-07-25 | ⚠ Re-published *ten months after* Unicode 16.0 and still documents the **NNBSP** model. Its own editor's notes (June 2026) say MVS. Cite it for layout; never for encoding. |
 | r12a orthography notes | 2026-06 | 2026-07-25 | Teaches MVS |
 
+## Search (measured, not assumed)
+
+| What | Measured | Verified how |
+|---|---|---|
+| SQLite FTS5 `unicode61` splits bichig at FVS1–3, MVS, NNBSP, ZWJ and nirugu, not at FVS4 | 2026-09-29 | SQLite 3.46.1 in-memory tables with `fts5vocab` |
+| `/search` shaping against the standard's Hudum suites: 3,684 of 3,689 | 2026-11-28 | `test/search.test.ts`, the five others listed in `KNOWN` with Noto's answer |
+| `/search` shaping against HarfBuzz and Noto Sans Mongolian 3.100: 53,643 dictionary headwords 100%, a perturbed copy 99.78%, 11,241 constructed cases with every mismatch an unregistered FVS or another script | 2026-11-28 | `scripts/search-oracle.mjs` over a dictionary's headwords; the constructed cases in a session scratch script |
+| Index size and keying time: +48% FTS5 index, about 25 µs a word | 2026-11-28 | SQLite FTS5 (Node 26 `node:sqlite`), 2,000 documents of 400 random headwords |
+
 ## Fonts (measured, not assumed)
 
 | Font | Version | Verified how |

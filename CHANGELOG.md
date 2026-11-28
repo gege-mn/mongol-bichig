@@ -1,5 +1,51 @@
 # Changelog
 
+## 0.5.0 — 2026-11-28
+
+A minor number because a new subpath is added; nothing that exists changes.
+
+### Added
+
+- **`@gege-mn/mongol-bichig/search`**: search keys for bichig by what a word looks
+  like rather than how it was typed.
+  - `writtenUnits(text)`: the written units Hudum draws a text with, without a
+    font: mongfontbuilder's Hudum (MNG) shaping lookups replayed over glyph
+    names (`src/shape.ts`), from data generated out of the vendored
+    `variants.json` (`pnpm run gen:shaping` → `src/data/hudum.ts`).
+  - `presentation(text)` / `parsePresentation` / `formatPresentation`: those
+    units per bichig word, `-` and `_` at the suffix and chachlag gaps, `|`
+    between words; readable, stable and meant to be stored beside the text.
+  - `shapeKey(text)`, also `shapeKeyOf` from a
+    stored presentation: ASCII tokens (`mb` + one code per unit, at least three
+    characters), one per piece of each bichig word, which FTS5, Postgres and
+    MySQL FULLTEXT all keep whole. ᠮᠣᠩᠭᠣᠯ / ᠮᠣᠩᠭᠤᠯ / ᠮᠤᠩᠭᠣᠯ / ᠮᠤᠩᠭᠤᠯ share a key.
+    `SHAPE_KEY_VERSION` is 1.
+  - `presentationWords(text)`: the same as data, a word's pieces and their gaps.
+  - `foldText(text)`: the fold for an ordinary text column (selectors, joiners,
+    nirugu and transparent characters out, connectors as spaces, lower case),
+    and the default `fold` of `fts5Match`.
+  - Default-ignorable characters a shaper joins through (ZWSP, soft hyphen,
+    BOM, word joiner, bidi marks) are left out before shaping, so a word pasted
+    from the web keeps one key. A run longer than `MAX_WORD_LENGTH` (256) code
+    points is no word and gets no key: shaping time grows with the square of a
+    run's length.
+  - `queryWords(query, { prefix })` and `fts5Match(query, { prefix,
+    columns, fold })`: a query as key tokens, and an FTS5 MATCH expression for
+    text of any scripts, word by word: a bichig word in the shape column (or the
+    text column), any other word in the text column, every word
+    required and quoted. `prefix` matches the word
+    still being typed: its last letter is dropped because it is drawn in final
+    form, a suffix still being typed is left out, and a stem ending on a
+    connector stays a prefix (before a chachlag its last letter changes). A query word with punctuation or digits
+    inside keeps all its bichig runs, as one phrase.
+- Measured: both national-standard Hudum suites, 3,684 of 3,689 cases as the
+  standard expects (the five others are NNBSP kept as a space and an FVS before a
+  chachlag MVS; four of them are drawn as Noto Sans Mongolian 3.100 draws them). Against
+  HarfBuzz and Noto 3.100 (`scripts/search-oracle.mjs`): all 53,643 spellings of
+  a dictionary's headwords agree, and 99.78% of a perturbed copy (o/u swapped, a
+  random FVS, a suffix by MVS or NNBSP); the rest are FVS Hudum does not register
+  that Noto draws from Todo or Manchu forms.
+
 ## 0.4.0 — 2026-11-07
 
 A minor number because `toScript` now writes different bytes for `ši`.

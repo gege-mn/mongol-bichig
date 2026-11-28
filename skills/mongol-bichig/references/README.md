@@ -21,6 +21,7 @@ literals.
 | [font-conformance.md](font-conformance.md) | The rubric for "this font passes", the checker behind it, every font measured so far, and what each one's licence allows | choosing a font to ship; `pnpm font:check` |
 | [orthography.md](orthography.md) | Vowel harmony, chachlag, closed vowel-sequence inventory, ranked linguistic rule candidates with FP risk | linter `non-initial-o`; converter harmony resolution |
 | [national-rule.md](national-rule.md) | What Mongolia's national orthography rule (2026) teaches, in our own words: principles, harmony, attached versus written following, abbreviations, names, foreign words, punctuation, and the owner's rulings where it differs from this knowledge base | converter spelling decisions; anyone writing text for readers in Mongolia |
+| [search.md](search.md) | Searching bichig: why code-point search fails, the letters Hudum draws alike, the shape key, ranked columns, recipes for SQLite/D1, any SQL, PostgreSQL and MySQL | `@gege-mn/mongol-bichig/search` |
 | [national-rule-suffixes.md](national-rule-suffixes.md) | The same rule's lessons on suffixes and endings: what is attached, which form a suffix takes, numerals, consistency within a text | the registry; converter stage 3 |
 
 Reading order for newcomers: encoding-model → suffixes → variation-sequences,

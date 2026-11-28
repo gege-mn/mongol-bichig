@@ -168,4 +168,5 @@ Read on demand. These are canonical — this repository is where they live:
 | `references/national-rule.md` | what Mongolia's official orthography rule (2026) prescribes: attaching versus writing apart, proper names, foreign words, punctuation |
 | `references/national-rule-suffixes.md` | that rule's suffix and ending tables, and where they disagree with the registry |
 | `references/encoding-history.md` | why the model changed (1987→2026) |
+| `references/search.md` | searching bichig: letters drawn alike, the shape key, FTS5/D1/PostgreSQL/MySQL recipes |
 | `references/README.md` | index mapping each doc to the tools that consume it |

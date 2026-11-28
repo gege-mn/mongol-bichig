@@ -1,7 +1,7 @@
 {
   "name": "@gege-mn/mongol-bichig",
-  "version": "0.4.0",
-  "description": "Canonical data and primitives for traditional Mongolian script (Mongol bichig) — the Hudum suffix registry, Classical romanization, and Unicode character classes. Shared by @gege-mn/gege-linter and @gege-mn/gege-converter.",
+  "version": "0.5.0",
+  "description": "Canonical data and primitives for traditional Mongolian script (Mongol bichig) — the Hudum suffix registry, Classical romanization, Unicode character classes, and search keys by shape (/search). Shared by @gege-mn/gege-linter and @gege-mn/gege-converter.",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -20,6 +20,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./search": {
+      "types": "./dist/search.d.ts",
+      "import": "./dist/search.js"
+    },
     "./data/suffixes.json": "./data/suffixes.json"
   },
   "files": [
@@ -35,6 +39,7 @@
     "build:review": "node scripts/build-review.mjs",
     "font:check": "node scripts/font-check.mjs",
     "gen:fvs": "node scripts/gen-fvs.mjs",
+    "gen:shaping": "node scripts/gen-shaping.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -55,7 +60,8 @@
     "romanization",
     "suffixes",
     "mvs",
-    "fvs"
+    "fvs",
+    "search"
   ],
   "devDependencies": {
     "@biomejs/biome": "^2.5.1",
