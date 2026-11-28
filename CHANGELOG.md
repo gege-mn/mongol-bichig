@@ -47,6 +47,19 @@ A minor number because a new subpath is added; nothing that exists changes.
   a dictionary's headwords agree, and 99.78% of a perturbed copy (o/u swapped, a
   random FVS, a suffix by MVS or NNBSP); the rest are FVS Hudum does not register
   that Noto draws from Todo or Manchu forms.
+- **Todo, Sibe, Manchu and the Ali Gali sets are shaped too.** Every function
+  that shapes takes `{ locale }`: `'auto'` (the default) reads each word's
+  writing system off its letters, or a locale (`MNG`, `MNGx`, `TOD`, `TODx`,
+  `SIB`, `MCH`, `MCHx`) shapes every word as that one; index and query must
+  use the same. Their lookups are mongfontbuilder 0.15.3's own, composed for
+  every locale as Noto is built (`uv run scripts/gen-script-shaping.py`, or
+  `pnpm run gen:shaping:scripts` → `src/data/scripts.ts`). Each writing system
+  keys with its own prefix (`mb`, `tod`, `sib`, `mch`; an Ali Gali set with
+  the one it extends), and its presentation words start with the locale
+  (`TOD: G E G E Lv A`). Hudum keys, presentations and written units are
+  byte-identical to before. The six other suites are vendored: every case
+  passes. `scripts/search-oracle-scripts.mjs` compares them with Noto 3.103
+  under each language system: 99.29–100% (see `references/search.md`).
 
 ## 0.4.0 — 2026-11-07
 

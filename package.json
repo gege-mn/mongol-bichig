@@ -40,6 +40,7 @@
     "font:check": "node scripts/font-check.mjs",
     "gen:fvs": "node scripts/gen-fvs.mjs",
     "gen:shaping": "node scripts/gen-shaping.mjs",
+    "gen:shaping:scripts": "uv run scripts/gen-script-shaping.py",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",

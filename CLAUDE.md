@@ -12,9 +12,10 @@ consumer.
 
 `pnpm run build` · `pnpm run typecheck` · `pnpm run test` · `pnpm run lint`.
 `pnpm run build:review` regenerates the review page, `pnpm run gen:fvs` the FVS
-table, `pnpm run gen:shaping` the Hudum shaping data for `/search`, `pnpm run font:check`
+table, `pnpm run gen:shaping` the Hudum shaping data for `/search` and
+`pnpm run gen:shaping:scripts` (needs `uv`) that of the other writing systems, `pnpm run font:check`
 checks a font against the rubric, and `pnpm run build && node scripts/search-oracle.mjs --words DIR`
-checks the search shaping against HarfBuzz and Noto.
+(Hudum) or `scripts/search-oracle-scripts.mjs` checks the search shaping against HarfBuzz and Noto.
 
 ## Rules that hold in every session
 

@@ -47,6 +47,12 @@ and Sibe likewise reuse Hudum letters. Consequences:
   word. If a style option ever lands, styles are **letter profiles, not
   ranges**: Todo = U+1820–1842 ∪ U+1843–185C; Sibe = U+1820–1842 ∪
   U+185D–1872; Manchu = Sibe's set ∪ U+1873–1877.
+- Those are tolerant profiles. The exact repertoires are mongfontbuilder's
+  (`locales.json`, vowels and consonants): Manchu does **not** write the six
+  Sibe letters U+185E, 1862, 1863, 186A, 186B, 1872 but U+1873, Hudum
+  U+1829, U+1874, U+1835, U+1876 and U+1877 in their place; every other
+  Sibe letter, and U+1807, both write. `/search` reads a word's writing
+  system off these sets ([search.md](search.md)).
 
 ## Ali Gali sub-structure (U+1880–18AA)
 
@@ -107,6 +113,11 @@ Mongolian Supplement (U+11660–1167F) is extra birgas — same script `Mong`.
   `mnc` (Manchu), `mvf` (Peripheral Mongolian).
 - Style-profile mapping: `mn-Mong-*`/`mvf` → Hudum; `xal-Mong` → Todo;
   `sjo` → Sibe; `mnc` → Manchu (superset profile).
+- HarfBuzz 14.4 selects Noto's `TOD` language system for `xwo` (Written
+  Oirat) and `xal`, `MNG` for `mn` and `mvf`, `SIB` for `sjo`, `MCH` for
+  `mnc` (measured 2026-11-28 with a marker lookup in one language system).
+  Only `SIB` and `MCH` change a glyph, the large-tailed final m: Todo text
+  shapes the same tagged or not.
 - The tag now reaches rendering: Noto Sans Mongolian 3.100 registers OpenType
   language systems `MNG`, `TOD`, `SIB`, `MCH`, and Sibe/Manchu get a lookup
   the default does not (see `fonts-and-rendering.md`). Untagged text is shaped

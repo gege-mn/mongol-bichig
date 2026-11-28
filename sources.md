@@ -27,7 +27,7 @@ layer that can exist.
 
 | Source | Pinned at | Verified | Notes |
 |---|---|---|---|
-| [`Kushim-Jiang/mongolian`](https://github.com/Kushim-Jiang/mongolian) (MIT; formerly `mongfontbuilder`) | **v0.15.3**, commit `f068e35284d0` — vendored in `vendor/mongfontbuilder/` | 2026-11-05 | 49 Hudum particle entries (47 when first read on 2026-07-25). From v0.13.0 only `locales.json` changed: each locale gained a `name`. The suites moved upstream to `testSuites/core-hudum.tsv` and `eac-hudum.tsv`, unchanged. |
+| [`Kushim-Jiang/mongolian`](https://github.com/Kushim-Jiang/mongolian) (MIT; formerly `mongfontbuilder`) | **v0.15.3**, commit `f068e35284d0` — vendored in `vendor/mongfontbuilder/` | 2026-11-05 | 49 Hudum particle entries (47 when first read on 2026-07-25). From v0.13.0 only `locales.json` changed: each locale gained a `name`. The suites moved upstream to `testSuites/core-hudum.tsv` and `eac-hudum.tsv`, unchanged. The six other suites (Todo, Todo Ali Gali, Sibe, Manchu, Manchu Ali Gali, Hudum Ali Gali) were vendored from the 0.15.3 wheel's `testSuites/` on 2026-11-28; `scripts/gen-script-shaping.py` runs that wheel's composer and checks its data against the vendored files. |
 | — `particles.json` | | | A *shaping* registry, not a dictionary: it lists only particles where some letter takes a particle-specific form. It can **confirm** an entry but never **refute** one. `references/suffixes.md` is the dictionary. |
 | — `variants.json` | | | FVS registrations. Key `"0"` means context-only, **not** FVS0. |
 | — `writtenUnits.json` | | | |
@@ -88,6 +88,9 @@ Full narrative in `references/encoding-history.md`. The load-bearing documents:
 | SQLite FTS5 `unicode61` splits bichig at FVS1–3, MVS, NNBSP, ZWJ and nirugu, not at FVS4 | 2026-09-29 | SQLite 3.46.1 in-memory tables with `fts5vocab` |
 | `/search` shaping against the standard's Hudum suites: 3,684 of 3,689 | 2026-11-28 | `test/search.test.ts`, the five others listed in `KNOWN` with Noto's answer |
 | `/search` shaping against HarfBuzz and Noto Sans Mongolian 3.100: 53,643 dictionary headwords 100%, a perturbed copy 99.78%, 11,241 constructed cases with every mismatch an unregistered FVS or another script | 2026-11-28 | `scripts/search-oracle.mjs` over a dictionary's headwords; the constructed cases in a session scratch script |
+| `/search` shaping of Todo, Sibe, Manchu and the Ali Gali sets against their six suites: every case (917) | 2026-11-28 | `test/search-scripts.test.ts`; `KNOWN` there is empty |
+| The same against HarfBuzz 14.4 and Noto Sans Mongolian 3.103 under each language system (`mn`, `xwo`, `sjo`, `mnc`): suite words 100%, every letter in every position with each FVS 99.29–100%, 3,000 random strings per locale 99.67–100% | 2026-11-28 | `scripts/search-oracle-scripts.mjs`; the tag-to-language-system mapping by a marker lookup added to one language system of a copy of the font |
+| Hudum `/search` output unchanged by the other writing systems: keys, presentations, written units, query words and FTS5 expressions of 53,643 headwords and both Hudum suites byte-identical | 2026-11-28 | before/after dump in a session scratch script |
 | Index size and keying time: +48% FTS5 index, about 25 µs a word | 2026-11-28 | SQLite FTS5 (Node 26 `node:sqlite`), 2,000 documents of 400 random headwords |
 
 ## Fonts (measured, not assumed)

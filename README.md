@@ -78,9 +78,16 @@ presentation(toScript('mongγul'));                               // 'M O A G Hx
 fts5Match(query, { columns: { text: 'text' } });
 ```
 
+Todo, Sibe, Manchu and the Ali Gali sets are shaped too, each keyed with a
+token prefix of its own. Every shaping function takes `{ locale }`: `'auto'`
+(the default) reads each word's writing system off its letters, or a locale
+(`'TOD'`, `'SIB'`, `'MCH'`, …) shapes every word as that one. Key the index
+and the query with the same option.
+
 Exports: `shapeKey`, `shapeKeyOf`, `presentation`, `presentationWords`,
 `formatPresentation`, `parsePresentation`, `writtenUnits`, `foldText`,
-`queryWords`, `fts5Match`, `SHAPE_KEY_VERSION`, `MAX_WORD_LENGTH`. Keys are
+`queryWords`, `fts5Match`, `SHAPE_KEY_VERSION`, `MAX_WORD_LENGTH`, and the
+types `SearchLocale`, `ScriptLocale`, `ShapeOptions`. Keys are
 plain `[a-z0-9]` tokens, so they index in SQLite/D1 FTS5, PostgreSQL and
 MySQL alike. Recipes, measurements and limits:
 [`references/search.md`](skills/mongol-bichig/references/search.md).

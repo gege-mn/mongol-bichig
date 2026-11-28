@@ -1,8 +1,10 @@
 # Searching bichig — keys that match what the reader sees
 
 Written 2026-11-28 from mongfontbuilder 0.15.3's Hudum data (`variants.json`,
-the two Hudum shaping suites) and the tokenizer measurements below. The
-machine-readable side is `@gege-mn/mongol-bichig/search`.
+the two Hudum shaping suites) and the tokenizer measurements below; the
+other writing systems from the same release's composer and suites
+([below](#todo-sibe-manchu-and-ali-gali)). The machine-readable side is
+`@gege-mn/mongol-bichig/search`.
 
 ## Why a plain text search fails
 
@@ -106,13 +108,16 @@ What the key deliberately ignores, and its known gaps:
   are spelled like a suffix (nar "sun", tür, tai, ban), which is why the
   index is not rewritten. NFKC turns NNBSP into such a space: never
   normalise before keying.
-- **Todo, Sibe, Manchu and Ali Gali letters** are not shaped, only keyed by
-  code point.
+- **The Ali Gali marks** (U+1880–1886, U+18A9) draw no written unit of
+  their own in the data, so they are keyed by code point (`u1885`, token
+  code `91885`).
 
 **`presentation(text)`** writes those units out as a readable string, for
 example mongγul as `M O A G Hx O L`.
 Within a word, ` - ` marks a suffix set off by MVS or NNBSP and ` _ ` a
-chachlag MVS; ` | ` separates words. Joining positions are not stored.
+chachlag MVS; ` | ` separates words. Joining positions are not stored. A
+word of another writing system starts with its locale and a colon
+(`TOD: G E G E Lv A`); a Hudum word carries no mark.
 It is the presentation form: what
 the reader sees, spelled in the standard's stroke names. Unicode has no
 presentation-form block for Mongolian, and the legacy PUA glyph codes belong
@@ -132,10 +137,10 @@ Key rules, all load-bearing:
 - **Only bichig words produce tokens.** Latin, Cyrillic and digits are
   dropped. Index ordinary text in its own column, so a Latin word can never
   collide with a key token.
-- **Tokens are `[a-z0-9]`, at least three characters, with a fixed prefix.**
-  Every tokenizer keeps them (FTS5 `unicode61`, PostgreSQL `simple`,
-  InnoDB FULLTEXT with its minimum token size of 3), and none matches a
-  stopword.
+- **Tokens are `[a-z0-9]`, at least three characters, with a fixed prefix
+  per writing system** (`mb` for Hudum). Every tokenizer keeps them (FTS5
+  `unicode61`, PostgreSQL `simple`, InnoDB FULLTEXT with its minimum token
+  size of 3), and none matches a stopword.
 - **A word is shaped whole, then cut at MVS and NNBSP.** The stem and the
   suffix each become a token. A search for the stem finds every suffixed
   form, and the stem's last letter is drawn as the writer saw it.
@@ -144,6 +149,93 @@ Key rules, all load-bearing:
 - Keys are derived and disposable. Never store a key as content, and never
   normalise the stored text to make keys match (no NFKC, no case folding:
   [encoding-model.md](encoding-model.md), normalization).
+
+## Todo, Sibe, Manchu and Ali Gali
+
+The other writing systems are shaped as Noto Sans Mongolian shapes them.
+`scripts/gen-script-shaping.py` runs mongfontbuilder 0.15.3's own composer
+for all seven locales at once (MNG, MNGx, TOD, TODx, SIB, MCH, MCHx), as
+the font is built, and writes its lookups (the positional defaults of
+Phase IIa, all of Phase III, the ligatures and the localized final M of
+Phase IIb) to `src/data/scripts.ts`; the same engine replays them. Hudum
+words keep the MNG-only replay above: on 2026-11-28 the keys, presentations
+and written units of all 53,643 headwords and of both Hudum suites were
+byte-identical before and after.
+
+**`{ locale }`**, on every function that shapes (`writtenUnits`,
+`presentation`, `presentationWords`, `shapeKey`, `queryWords`, `fts5Match`):
+
+- `'auto'`, the default, decides each word apart: the first of MNG, TOD,
+  SIB, MCH, MNGx, TODx, MCHx whose letters hold every letter of the word,
+  else the one holding most. The letters are `locales.json`'s vowels and
+  consonants; an Ali Gali set holds those of the writing system it extends
+  beside its own. In effect a word of Hudum letters is Hudum, a Todo letter
+  (U+1843–185C) makes it Todo, a Manchu letter (U+1873–1877) Manchu, any
+  other Sibe letter Sibe, and an Ali Gali letter the Ali Gali set of the
+  letters around it. The Ali Gali marks belong to no repertoire and decide
+  nothing.
+- **Sibe or Manchu.** The two share most of their letters, and Unicode
+  names the shared ones SIBE (U+185D, U+185F–1861, U+1864–1869,
+  U+186C–1871, and the syllable boundary marker U+1807). A word of shared
+  letters is therefore Sibe; only a MANCHU letter makes it Manchu. Sibe
+  alone writes U+185E, 1862, 1863, 186A, 186B and 1872.
+- A word of Hudum letters inside a Sibe or Manchu text is Hudum under
+  `auto` (Manchu ama typed with Hudum a and m). Index and query decide it
+  the same way, so they still meet; a corpus known to be in one writing
+  system should pass its locale instead. **The index and the query must be
+  keyed with the same option.**
+- A locale given shapes every word as that writing system, whatever its
+  letters.
+
+Keys and presentation:
+
+- **One token prefix per writing system**: `mb` Hudum, `tod` Todo, `sib`
+  Sibe, `mch` Manchu. An Ali Gali set keys with the writing system it
+  extends, so a word it draws as the plain one does is found by it. The
+  prefixes are prefix-free, so no exact or prefix query of one reaches
+  another. NA O MA keys `mbnom` as Hudum, `todnom` as Todo, and `sibno0m3`
+  and `mchno0m3` as Sibe and Manchu, which draw the final m with the large
+  tail (`M3`).
+- The presentation names the locale of every non-Hudum word, so
+  `parsePresentation` reads it back (`PresentationWord.locale`) and
+  `shapeKeyOf(presentation(t))` equals `shapeKey(t)` for every writing
+  system.
+- The other spellings of a suffix that `fts5Match` adds stay Hudum's: the
+  suffix registry is Hudum's, and a word of another writing system gets
+  none.
+- `MAX_WORD_LENGTH` and the stripping of transparent characters apply
+  unchanged.
+
+**The language system.** Noto's GSUB has the language systems MNG, TOD, SIB
+and MCH, and every lookup runs under all of them except the large-tailed
+final M, which only SIB and MCH run. HarfBuzz 14.4 selects them from the
+BCP 47 tags `mn` (MNG), `xwo` and `xal` (TOD), `sjo` (SIB) and `mnc` (MCH),
+checked 2026-11-28 by adding a marker lookup to one language system of a
+copy of the font and watching the glyph names change.
+
+Measured 2026-11-28, `test/search-scripts.test.ts` and
+`scripts/search-oracle-scripts.mjs` (hb-shape 14.4.0, Noto 3.103, the tags
+above). No dictionary of these writing systems was at hand, so the oracle
+shapes every word of the suite, every letter in every joining position
+with and without each FVS (positional), and 3,000 seeded random strings of
+the writing system's letters with FVS and MVS among them:
+
+| Locale | Suite cases | Oracle: suite words | Positional | Random |
+|---|---|---|---|---|
+| TOD | 110 / 110 | 110 / 110 | 700 / 700 | 3,000 / 3,000 |
+| TODx | 113 / 113 | 521 / 521 | 1,060 / 1,060 | 3,000 / 3,000 |
+| SIB | 122 / 122 | 147 / 147 | 695 / 700 | 2,998 / 3,000 |
+| MCH | 124 / 124 | 188 / 188 | 695 / 700 | 2,998 / 3,000 |
+| MCHx | 187 / 187 | 834 / 834 | 1,035 / 1,040 | 2,998 / 3,000 |
+| MNGx | 261 / 261 | 797 / 797 | 1,160 / 1,160 | 2,990 / 3,000 |
+
+What differs is not a word: U+1807 alone (a word needs a letter of
+U+1820–18AA, so it keys nothing; Noto draws A2), and a final o, u, ö or ü
+with no vowel before it in the word (l r o), which Noto 3.103, built from
+an earlier mongfontbuilder, draws U where 0.15.3's data gives O or Ue. Hudum
+random strings, through the Hudum replay, agree 96.67% (positional 98.86%):
+the same final vowel, and FVS that Hudum does not register, which Noto
+draws from another writing system's forms (see the gaps above).
 
 ## Two columns, ranked
 

@@ -1,19 +1,22 @@
 /**
- * Hudum shaping without a font: the lookups mongfontbuilder composes for the MNG locale
- * (Phase III of its `otl` package, the part that chooses written forms), replayed in order
+ * Mongol bichig shaping without a font. Hudum: the lookups mongfontbuilder composes for the MNG
+ * locale (Phase III of its `otl` package, the part that chooses written forms), replayed in order
  * over a buffer of glyph names, with OpenType's matching rules (IgnoreMarks, mark filtering
  * sets, backtrack and lookahead that skip what the lookup ignores, reverse chaining).
  *
  * What a font adds after Phase III — ligatures, the `pre_mvs` drawing, the split of a wide
- * MVS — names glyphs differently but draws the same written units, so it is left out. Todo,
- * Sibe, Manchu and the Ali Gali extensions are out of scope: their letters stay as opaque
- * `uXXXX` glyphs that still join.
+ * MVS — names glyphs differently but draws the same written units, so it is left out.
+ *
+ * Todo, Sibe, Manchu and the Ali Gali sets (`shapeScript`): the lookups mongfontbuilder composes
+ * for every locale at once, as Noto Sans Mongolian carries them, from the table
+ * `scripts/gen-script-shaping.py` writes, replayed by the same engine. Hudum keeps its own replay.
  *
  * The answer is the sequence of glyph names Noto Sans Mongolian (built by mongfontbuilder)
  * draws: `u1824.O.medi`, or `u1828.N.init._isol` for a form borrowed from another position.
  */
 
 import { type HudumPosition, hudum } from './data/hudum.js';
+import { type ScriptRule, scripts } from './data/scripts.js';
 
 type Cls = ReadonlySet<string>;
 
@@ -756,8 +759,8 @@ const CONTROL_GLYPH = new Map<number, string>([
 
 const hex4 = (cp: number): string => cp.toString(16).toUpperCase().padStart(4, '0');
 
-/** The glyphs mongfontbuilder's Hudum shaping draws for `text`, one per glyph. */
-export function shapeHudum(text: string): string[] {
+/** The glyph of every character of `text` in its joining position, as Phase IIa maps it. */
+function cmapGlyphs(text: string, glyphAt: (cp: number, position: Position) => string | undefined) {
   const cps = Array.from(text, (ch) => ch.codePointAt(0) ?? 0);
   const joining = cps.map(joiningOf);
   const joins = (from: number, step: 1 | -1): boolean => {
@@ -767,18 +770,106 @@ export function shapeHudum(text: string): string[] {
     }
     return false;
   };
-  const buf = cps.map((cp, i) => {
+  return cps.map((cp, i) => {
     const control = CONTROL_GLYPH.get(cp);
     if (control) return control;
-    const alias = aliasOf.get(cp);
-    if (alias === undefined) return `u${hex4(cp)}`;
     const before = joins(i, -1);
     const after = joins(i, 1);
     const position: Position = before ? (after ? 'medi' : 'fina') : after ? 'init' : 'isol';
-    return at(alias, position)?.cmap ?? `u${hex4(cp)}`;
+    return glyphAt(cp, position) ?? `u${hex4(cp)}`;
+  });
+}
+
+/** The glyphs mongfontbuilder's Hudum shaping draws for `text`, one per glyph. */
+export function shapeHudum(text: string): string[] {
+  const buf = cmapGlyphs(text, (cp, position) => {
+    const alias = aliasOf.get(cp);
+    return alias === undefined ? undefined : at(alias, position)?.cmap;
   });
   LOOKUPS ??= buildLookups();
   for (const lookup of LOOKUPS) apply(buf, lookup);
+  return buf;
+}
+
+// ── the other writing systems ───────────────────────────────────────────────
+
+/** The language systems of Noto Sans Mongolian, one per writing system and its Ali Gali set. */
+export type ScriptLanguage = 'MNG' | 'TOD' | 'SIB' | 'MCH';
+
+interface ScriptLookups {
+  readonly run: readonly { readonly lookup: Lookup; readonly languages?: ReadonlySet<string> }[];
+}
+
+let SCRIPT_LOOKUPS: ScriptLookups | undefined;
+
+function loadScripts(): ScriptLookups {
+  const glyph = (i: number): string => scripts.glyphs[i] as string;
+  const classes: Cls[] = scripts.classes.map((c) => new Set(c.map(glyph)));
+  const cls = (i: number): Cls => classes[i] as Cls;
+  // A chain may name a lookup written after it, so every lookup exists before rules are read.
+  const lookups = scripts.lookups.map((l) => {
+    const flags: { ignoreMarks?: boolean; filter?: Cls } = {};
+    if (l.ignoreMarks) flags.ignoreMarks = true;
+    if (l.filter !== undefined) flags.filter = cls(l.filter);
+    return { flags, rules: [] as Rule[] };
+  });
+  const ruleOf = (r: ScriptRule): Rule[] => {
+    switch (r[0]) {
+      case 'm':
+        return [{ t: 'map', map: new Map(r[1].map(([a, b]) => [glyph(a), b.map(glyph)])) }];
+      case 'l':
+        return [...cls(r[2])].map((second) => ({
+          t: 'lig',
+          first: cls(r[1]),
+          second,
+          out: glyph(r[3]),
+        }));
+      case 'c':
+        return [
+          {
+            t: 'chain',
+            back: r[1].map(cls),
+            input: r[2].map(cls),
+            acts: r[3].map((a) => (a < 0 ? null : { lookup: lookups[a] as Lookup })),
+            ahead: r[4].map(cls),
+          },
+        ];
+      case 'r':
+        return r[1].map(([a, b]) => ({
+          t: 'rev',
+          input: one(glyph(a)),
+          ahead: r[2].map(cls),
+          by: glyph(b),
+        }));
+    }
+  };
+  scripts.lookups.forEach((l, i) => {
+    (lookups[i] as { rules: Rule[] }).rules.push(...l.rules.flatMap(ruleOf));
+  });
+  return {
+    run: scripts.rclt.map(([index, languages]) => ({
+      lookup: lookups[index] as Lookup,
+      ...(languages ? { languages: new Set(languages) } : {}),
+    })),
+  };
+}
+
+const POSITION_INDEX: Readonly<Record<Position, number>> = { isol: 0, init: 1, medi: 2, fina: 3 };
+
+/**
+ * The glyphs Noto Sans Mongolian draws for `text` under the language system `language`: the
+ * lookups mongfontbuilder composes for every writing system at once, as the font carries them,
+ * of which a language system runs all but the few that are its own (the large-tailed final M of
+ * Sibe and Manchu).
+ */
+export function shapeScript(text: string, language: ScriptLanguage): string[] {
+  const buf = cmapGlyphs(
+    text,
+    (cp, position) => scripts.cmap[hex4(cp)]?.[POSITION_INDEX[position]] ?? undefined,
+  );
+  SCRIPT_LOOKUPS ??= loadScripts();
+  for (const { lookup, languages } of SCRIPT_LOOKUPS.run)
+    if (!languages || languages.has(language)) apply(buf, lookup);
   return buf;
 }
 

@@ -1,10 +1,11 @@
-// The Hudum shaping suites mongfontbuilder carries (vendor/mongfontbuilder/suites), read as
-// cases: the text a case is written with, and the written units the standard expects.
+// The shaping suites mongfontbuilder carries (vendor/mongfontbuilder/suites), read as cases: the
+// text a case is written with, and the written units the standard expects.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { unitsOf } from '../src/shape.js';
 
-const SUITES = fileURLToPath(new URL('../vendor/mongfontbuilder/suites/', import.meta.url));
+const VENDOR = fileURLToPath(new URL('../vendor/', import.meta.url));
+const SUITES = `${VENDOR}mongfontbuilder/suites/`;
 
 const CONTROLS: Record<string, number> = {
   nirugu: 0x180a,
@@ -19,14 +20,33 @@ const CONTROLS: Record<string, number> = {
   space: 0x20,
 };
 
-const LETTERS = [
-  'a e i o u oe ue ee n ng b p h g m l s sh t d ch j y r w f k2 k c z hh rh lh zr cr',
-].flatMap((s) => s.split(' '));
+/** A writing system's aliases are read in the namespace of its locale, `TODx` in `TOD`'s. */
+export type Namespace = 'MNG' | 'TOD' | 'SIB' | 'MCH';
 
-export const ALIAS: Readonly<Record<string, number>> = {
-  ...Object.fromEntries(LETTERS.map((a, i) => [a, 0x1820 + i])),
-  ...CONTROLS,
-};
+function aliasesOf(namespace: Namespace): Readonly<Record<string, number>> {
+  const cpOf = new Map<string, number>();
+  for (const line of readFileSync(
+    `${VENDOR}unicode/UnicodeData-18.0.0-mongolian.txt`,
+    'utf8',
+  ).split('\n')) {
+    const [hex, name] = line.split(';');
+    if (hex && name) cpOf.set(name, Number.parseInt(hex, 16));
+  }
+  const aliases: Record<string, string | Record<string, string | null>> = JSON.parse(
+    readFileSync(`${VENDOR}mongfontbuilder/aliases.json`, 'utf8'),
+  );
+  // As mongfontbuilder's utils read it: the first character an alias names wins, and an alias
+  // written as a string names its character in every namespace.
+  const out: Record<string, number> = {};
+  for (const [name, alias] of Object.entries(aliases)) {
+    const cp = cpOf.get(name);
+    const own = typeof alias === 'string' ? alias : alias[namespace];
+    if (cp !== undefined && own && !(own in out)) out[own] = cp;
+  }
+  return { ...out, ...CONTROLS };
+}
+
+const ALIASES = new Map<Namespace, Readonly<Record<string, number>>>();
 
 export interface SuiteCase {
   readonly id: string;
@@ -36,7 +56,13 @@ export interface SuiteCase {
   readonly expected: string;
 }
 
-export function suiteCases(file: string): SuiteCase[] {
+export function suiteCases(file: string, namespace: Namespace = 'MNG'): SuiteCase[] {
+  let alias = ALIASES.get(namespace);
+  if (!alias) {
+    alias = aliasesOf(namespace);
+    ALIASES.set(namespace, alias);
+  }
+  const names = alias;
   return readFileSync(`${SUITES}${file}`, 'utf8')
     .split('\n')
     .filter((row) => row && !row.startsWith('#'))
@@ -44,7 +70,7 @@ export function suiteCases(file: string): SuiteCase[] {
       const [id = '', input = '', expected = ''] = row.split('\t');
       const text = String.fromCodePoint(
         ...input.split(' ').map((a) => {
-          const cp = ALIAS[a];
+          const cp = names[a];
           if (cp === undefined) throw new Error(`unknown alias ${a} in ${id}`);
           return cp;
         }),
@@ -61,6 +87,8 @@ export function suiteCases(file: string): SuiteCase[] {
     });
 }
 
+// The suites name the Ali Gali marks as the written units mongfontbuilder's own fonts give them
+// (`glyphNameMapping` in its testSuites package); Noto names them by code point alone.
 const NOTATION: Record<string, string> = {
   'mvs.narrow': '_',
   'mvs.wide': '-',
@@ -72,6 +100,12 @@ const NOTATION: Record<string, string> = {
   fvs2: 'Fvs2',
   fvs3: 'Fvs3',
   fvs4: 'Fvs4',
+  u1880: 'Anusvara',
+  u1882: 'Damaru',
+  u1883: 'Ubadama',
+  u1884: 'Invubadama',
+  u1885: 'Baluda',
+  u1886: 'Tribaluda',
 };
 
 /** Shaped glyphs in the suites' notation. */

@@ -105,8 +105,8 @@ describe('shapeKey', () => {
     expect(shapeKey(`${script('nom')}\u180A`)).not.toContain('0ni');
   });
 
-  it('keys a letter of another Mongolian script by its code point', () => {
-    expect(shapeKey('ᠠᡊ')).toContain('9184a');
+  it('keys a letter no written unit is drawn for by its code point', () => {
+    expect(shapeKey(String.fromCodePoint(0x1820, 0x1885))).toContain('91885');
   });
 
   it('has a version', () => {
