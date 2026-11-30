@@ -2,6 +2,11 @@
 
 Parked work and pending releases, newest first. A line here is not approval to start it.
 
+- **2026-11-30 — gege-linter 0.14.0 here.** The skill files and documents follow it; `package.json`
+  is still on `^0.13.0`. 0.14.0 is on npm, but was under pnpm's minimum release age, and
+  `pnpm add` gets round that by writing a `minimumReleaseAgeExclude` into `pnpm-workspace.yaml`.
+  From 2026-12-02: `pnpm add -D @gege-mn/gege-linter@^0.14.0` (no exclusion should appear), then
+  `pnpm run build:review` (the review page bundles the linter), the checks, and commit all three.
 - **2026-11-28 — Review and publish 0.5.0 (`/search`).** Built, audited and pushed to `main`
   (commits `c1907e9`, `72ec34b`, `0087722`); waits for the owner's review and OTP.
   1. Review: `git diff f357624..0087722 -- src/search.ts src/shape.ts` and
