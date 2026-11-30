@@ -1,9 +1,8 @@
 # Changelog
 
-## 0.6.0 — unreleased
+## 0.5.0 — 2026-12-01
 
-A minor number because a row is removed; 0.5.0 is not published yet, and
-`package.json` still says 0.5.0.
+A minor number because a new subpath is added and a suffix row is removed.
 
 ### Changed
 
@@ -18,10 +17,6 @@ A minor number because a row is removed; 0.5.0 is not published yet, and
   The registry moves from 72 connector-joined entries to 71 (79 with the
   space-joined words). A linter reading this table stops accepting MVS + `ner`,
   and `suffixByTranslit('ner')` is undefined.
-
-## 0.5.0 — 2026-11-28
-
-A minor number because a new subpath is added; nothing that exists changes.
 
 ### Added
 
