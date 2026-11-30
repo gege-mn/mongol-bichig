@@ -3,7 +3,7 @@
  * `skills/mongol-bichig/references/suffixes.md`, which is the normative
  * document and carries the sourcing, the errata log and the caveats.
  *
- * 63 connector-joined entries plus 4 space-joined words. Compiled 2026-07-25
+ * 71 connector-joined entries plus 8 space-joined words. Compiled 2026-07-25
  * from Mongolian school grammar tables (тийн ялгалын хүснэгт), UTN #57 v4
  * (2024-08-14) and the mongfontbuilder particle shaping registry; merged into
  * this single canonical form 2026-07-26 from the two copies that had grown in
@@ -313,17 +313,11 @@ export const suffixRows: readonly SuffixRow[] = [
     join: 'mvs',
     registry: true,
   },
+  // After feminine words too: there is no feminine ner (repository owner,
+  // 2026-12-01). `harmony` is the suffix's own, the one its endings follow.
   {
     translit: 'nar',
     cyrillic: 'нар',
-    category: 'plural',
-    after: 'people',
-    join: 'mvs',
-    registry: false,
-  },
-  {
-    translit: 'ner',
-    cyrillic: 'нэр',
     category: 'plural',
     after: 'people',
     join: 'mvs',

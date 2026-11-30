@@ -38,7 +38,7 @@ connectorSuffixes.find((s) => s.translit === 'iyar');
 //   join: 'mvs', registry: true }
 ```
 
-Exports: `suffixes` (all 80 entries), `connectorSuffixes` (the 72 joined by
+Exports: `suffixes` (all 79 entries), `connectorSuffixes` (the 71 joined by
 MVS), `spaceParticles` (the 8 that take a plain space and must never be
 connector-joined), `suffixByTranslit`, `suffixesMatching`; `toScript`,
 `fromScript`, `finalLetter`, `isRomanizable`; and the character classes

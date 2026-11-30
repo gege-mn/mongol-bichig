@@ -146,6 +146,12 @@ of 2026-07.
   that goes is the house's. The shapes were measured with hb-shape on Noto
   Sans Mongolian 3.103. See "What may precede a suffix's MVS" in
   `references/encoding-model.md`.
+- The plural нар has no feminine form (2026-12-01): the repository owner's
+  ruling. UTN #57 v4 and mongfontbuilder's `particles` name neither `nar` nor
+  `ner`; *Монгол толь* has only `nar` (НАР II); the 2026 national rule names only
+  нар. Against it: the Unicode working group's 2015 list of suffixes joined with
+  NNBSP has both, ⚠ seen in a search extract only, the document not opened. See
+  "Plural" in `references/suffixes.md`.
 
 ## Downstream research
 

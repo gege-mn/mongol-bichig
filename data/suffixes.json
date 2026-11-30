@@ -508,21 +508,6 @@
       ]
     },
     {
-      "translit": "ner",
-      "cyrillic": "нэр",
-      "category": "plural",
-      "after": "people",
-      "join": "mvs",
-      "registry": false,
-      "sequence": "ᠨᠡᠷ",
-      "harmony": "feminine",
-      "codepoints": [
-        "U+1828",
-        "U+1821",
-        "U+1837"
-      ]
-    },
-    {
       "translit": "daγan",
       "cyrillic": "-даа/-доо",
       "category": "fused",

@@ -170,7 +170,6 @@ Stacks after case suffixes (задлаг хэлбэр): ᠲᠠᠢ ᠪᠠᠨ = -�
 | ᠨᠤᠭᠤᠳ | `U+180E U+1828 U+1824 U+182D U+1824 U+1833` | nuγud | -ууд | masc | vowels, н | — |
 | ᠨᠦᠭᠦᠳ | `U+180E U+1828 U+1826 U+182D U+1826 U+1833` | nügüd | -үүд | fem | vowels, н | ✓ |
 | ᠨᠠᠷ | `U+180E U+1828 U+1820 U+1837` | nar | нар | masc | people/titles | — |
-| ᠨᠡᠷ | `U+180E U+1828 U+1821 U+1837` | ner | нэр | fem | people/titles | — |
 
 A stem ending in n takes ᠨᠤᠭᠤᠳ/ᠨᠦᠭᠦᠳ, not ᠤᠳ/ᠦᠳ: сонинууд is `sonin-nuγud`.
 Ruled by the repository owner on 2026-10-11, following the national rule
@@ -180,6 +179,25 @@ consonant.
 The same reader had given мэргэжилтнүүд with the bare form on 2026-07-26 and
 re-ruled it on 2026-10-11: it is `merγeǰilten-nügüd`. The rule has no known
 exception; gege-converter follows it as of 0.6.0.
+
+**ᠨᠠᠷ has no feminine form.** Ruled by the repository owner on 2026-12-01, in
+his own words: the plural нар *"is always masculine, has no feminine version"*.
+It takes MVS before it and follows every host that has a plural in нар,
+masculine and feminine alike: багш нар is `baγsi-nar`, эмч нар is `emchi-nar`,
+дүү нар is `degüü-nar`. *masc* in its row is the suffix's own harmony, which the
+endings after it follow (`emchi-nar-un`), not a condition on the word before it.
+Nor is every нар this plural: хань нар (`qani-nar`) and эд нар (`ed1-nar`) are
+plurals, хүн нар and охин нар are not (same ruling). The noun нэр "name",
+`ner-e`, is another word.
+
+**It carries a dissent.** The Unicode working group's 2015 list of suffixes
+joined with NNBSP has both ᠨᠠᠷ and ᠨᠡᠷ (seen in a search extract; the document
+itself was not opened), and this table had both until the ruling. Nothing else
+consulted has the second: UTN #57 and the mongfontbuilder particle registry name
+neither, *Монгол толь* gives only `nar` under НАР II and has no plural нэр, and
+the national rule of 2026 names only нар. The ruling stands deliberately, as
+ᠤᠷᠤᠭᠤ's does: MVS before ᠨᠡᠷ is wrong here, against the one list that has it.
+The two draw the same, so only the code points tell them apart.
 
 ## Fused and clitic combinations (registry-confirmed)
 
@@ -239,8 +257,9 @@ and Wiktionary's руу notes that directive-case forms take a space only
 because the case developed recently. Treating a connector before it as an
 error therefore goes further than the source does. Put to the reader again on
 2026-07-27 with the conflict spelled out, and the ruling stands deliberately:
-gege-linter warns and offers a fix to a plain space. This is the one place a
-gege-mn tool is knowingly stricter than a published source.
+gege-linter warns and offers a fix to a plain space. With the plural ᠨᠠᠷ
+([above](#plural--олон-тооны-дагавар)), this is where a gege-mn tool is knowingly stricter than a
+published source.
 
 **The vocative ᠠ/ᠡ carries the same dissent.** Appendix IV's VOCATIVE CASE
 entry is a *single* ᠠ / ᠡ, which matches the reader exactly, but writes it
@@ -434,7 +453,8 @@ here is later overturned, expect it to be this one.
    ` ᠪᠠᠨ` part was missing.
 5. **Row 30** (тэй бэн): same OE-for-I typo as row 28.
 6. **Coverage gaps**: ablative, directive, standalone ᠪᠠᠨ/ᠪᠡᠨ, plural
-   ᠨᠠᠷ/ᠨᠡᠷ, question particles, and fused forms were absent — added above.
+   ᠨᠠᠷ, question particles, and fused forms were absent — added above. (ᠨᠡᠷ was
+   added with ᠨᠠᠷ and removed on 2026-12-01; see [Plural](#plural--олон-тооны-дагавар).)
 7. Confirmed correct: the hard-final list **б, г, р, с, д** (rows 23–26)
    matches the school tables exactly; genitive/accusative/instrumental/
    plural conditions all check out.

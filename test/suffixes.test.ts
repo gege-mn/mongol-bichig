@@ -86,12 +86,12 @@ const docRows = parseTables(readFileSync(DOC, 'utf8')).filter((r) =>
 
 describe('suffixes.md ↔ the machine registry', () => {
   it('finds the normative tables', () => {
-    // 53 of the 68 connector-joined entries are tabulated with code points,
-    // plus the 8 space-joined words. The other 15 appear in prose or in
+    // 58 of the 71 connector-joined entries are tabulated with code points,
+    // plus the 8 space-joined words. The other 13 appear in prose or in
     // code-point-less tables: the 4 expected-but-unregistered harmonic mates
     // (taγan, tegen, echegen, tuni) and the 9 "not yet in scope" registry
     // extras. Those are covered by the registry-shape counts below instead.
-    expect(docRows.length).toBe(67);
+    expect(docRows.length).toBe(66);
   });
 
   it.each(docRows.map((r) => [r.Translit || r.Bichig, r] as const))(
@@ -126,7 +126,7 @@ describe('suffixes.md ↔ the machine registry', () => {
   );
 
   it('traces every entry back to the document', () => {
-    // The 15 entries without a code-point row still have to be *in* the
+    // The 13 entries without a code-point row still have to be *in* the
     // document — as bichig, in prose or in the not-yet-in-scope table. This
     // is what stops a plausible-looking row from being invented here.
     // The document never types an invisible character either, so its
@@ -149,9 +149,16 @@ describe('suffixes.md ↔ the machine registry', () => {
 });
 
 describe('registry shape', () => {
-  it('has 72 connector-joined suffixes and 8 space-joined words', () => {
-    expect(connectorSuffixes.length).toBe(72);
+  it('has 71 connector-joined suffixes and 8 space-joined words', () => {
+    expect(connectorSuffixes.length).toBe(71);
     expect(spaceParticles.length).toBe(8);
+  });
+
+  it('has the plural nar and no feminine ner', () => {
+    const people = suffixes.filter((s) => s.after === 'people');
+    expect(people.map((s) => s.translit)).toEqual(['nar']);
+    expect(people[0]?.harmony).toBe('masculine');
+    expect(suffixes.some((s) => s.sequence === toScript('ner'))).toBe(false);
   });
 
   it('derives every sequence from its romanization', () => {

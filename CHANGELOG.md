@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.6.0 — unreleased
+
+A minor number because a row is removed; 0.5.0 is not published yet, and
+`package.json` still says 0.5.0.
+
+### Changed
+
+- **`ner` is removed** from the connector-joined suffixes: the plural нар has
+  one form, `nar`, after feminine words too (repository owner, 2026-12-01).
+  A deliberate dissent from the Unicode working group's 2015 list of suffixes
+  joined with NNBSP, which has both; see "Plural" in `references/suffixes.md`.
+  `nar` keeps `after: 'people'` and `harmony: 'masculine'`, which is the
+  suffix's own harmony and not a condition on the word before it: a consumer
+  that offers a suffix only where its harmony is the word's must let `nar`
+  through.
+  The registry moves from 72 connector-joined entries to 71 (79 with the
+  space-joined words). A linter reading this table stops accepting MVS + `ner`,
+  and `suffixByTranslit('ner')` is undefined.
+
 ## 0.5.0 — 2026-11-28
 
 A minor number because a new subpath is added; nothing that exists changes.
