@@ -353,7 +353,7 @@ tables — candidates for a later expansion pass:
 
 | Translit | Bichig | Cyrillic (best guess) | Confidence |
 |---|---|---|---|
-| chu / chü | ᠴᠤ / ᠴᠦ | ч ("also/even") | high |
+| chu / chü | ᠴᠤ / ᠴᠦ | ч ("also/even") | high; house ruling (owner): always after MVS, never a plain space |
 | yüm | ᠶᠦᠮ | юм | high |
 | yümsen | ᠶᠦᠮᠰᠡᠨ | юмсан | medium |
 | da / de | ᠳᠠ / ᠳᠡ | archaic dative -да/-дэ | medium |
