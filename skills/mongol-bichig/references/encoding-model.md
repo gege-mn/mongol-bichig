@@ -76,6 +76,18 @@ MVS may follow another separated suffix, and may appear between non-Mongolian
 characters and a suffix. If a line must break before a suffix, the MVS goes
 at the *start* of the new line with zero advance width, so shaping survives.
 
+**What may precede a suffix's MVS** (house ruling, repository owner,
+2026-11-30). The spec's sentence above allows non-Mongolian characters and
+does not list them. The house reads it without limit: MVS before a *known*
+suffix (one in `suffixes.md`) is never an error, whatever precedes it: a Latin
+or Cyrillic word, a number, a closed bracket or quotation mark, any
+punctuation. With nothing, whitespace or an opening bracket or quotation mark
+before it, the word is missing or in the piece of text before: a hint, not an
+error. Before anything else, the separated a/e included, MVS needs a Mongolian
+letter or digit before it. gege-linter 0.14.0 checks this (`mvs-context`,
+GL0201 and GL0202). Noto draws the suffix in the same forms whatever precedes
+the MVS (`fonts-and-rendering.md`).
+
 The two roles are distinguished lexically by what follows: role 1 is always
 `MVS + a/e + word boundary` (also readable as the archaic dative — see
 `orthography.md`); role 2 is `MVS + dictionary particle`.

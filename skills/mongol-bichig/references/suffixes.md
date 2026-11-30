@@ -10,6 +10,9 @@ as of this writing), and the mongfontbuilder particle shaping registry.
 - **The suffix connector is MVS (U+180E)** — Unicode 16.0 core spec §13.5
   moved this role from NNBSP (U+202F), which is now legacy/back-compat only.
   Everything below assumes MVS.
+- **Before a suffix of this registry MVS may follow anything**, a Latin or
+  Cyrillic word, a number, a closed bracket or quotation mark included (house
+  ruling, 2026-11-30; `encoding-model.md`, "What may precede a suffix's MVS").
 - **Question particles are NOT MVS-joined** — ᠤᠤ / ᠦᠦ follow a plain
   space (U+0020) per the UTN #57 registry ("u u", "ue ue" entries have no
   `mvs` prefix). The `space-before-suffix` rule must never flag these.
@@ -441,9 +444,16 @@ here is later overturned, expect it to be this one.
 - `unknown-suffix` (rule 7): after MVS, the following letter run must match
   a table entry above (longest-match). Warn, not error — the tables are
   believed complete for standard Hudum, but Ali Gali/foreign text exists.
-- `space-before-suffix` (rule 8): plain space followed by a dictionary
-  suffix → "did you mean MVS?" — but **whitelist ᠤᠤ/ᠦᠦ/ᠪᠦᠦ** (space is
-  correct) and standalone-word homographs (ᠤᠷᠤᠭᠤ).
+- `space-before-suffix` (rule 8, shipped in gege-linter 0.10.0): plain space
+  followed by a dictionary suffix → "did you mean MVS?" — but **whitelist
+  ᠤᠤ/ᠦᠦ/ᠪᠦᠦ** (space is correct) and standalone-word homographs (ᠤᠷᠤᠭᠤ). After
+  a bichig word it is a warning with a fix (GL1301). It is a hint with no fix
+  (GL1302) for a suffix that is also a word, and, since 0.14.0 (house ruling,
+  2026-11-30), after a Latin word, a number, or a closed bracket or quotation
+  mark: nothing there says whether a suffix or a word is meant.
+- `mvs-context`: MVS before a dictionary suffix is never an error; with
+  nothing, whitespace or an opening bracket or quotation mark before it, a hint
+  (GL0202, 0.14.0).
 - Comitative ᠲᠠᠢ/ᠲᠡᠢ attached directly to a stem is valid — no diagnostic.
 - Machine-readable form: vendor these tables as `src/data/suffixes.json`
   (generated, with provenance header) when implementing.

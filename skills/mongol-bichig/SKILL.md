@@ -68,9 +68,15 @@ read; `close ARGV if eof` keeps line numbers per-file.)
    current fonts). A plain U+0020 before a suffix is *corruption*: the
    suffix silently becomes a standalone word (ᠨᠣᠮ ᠤᠨ "nom un" instead of
    *nom-un*).
-2. **MVS must sit between two Mongolian letters** (digits allowed on the
-   left). Anywhere else it is structurally broken — new-model fonts render
-   a visible error glyph.
+2. **MVS goes before a known suffix, or before the separated a/e of a
+   Mongolian word.** Before a known suffix it is never an error, whatever
+   precedes it: a Latin or Cyrillic word, a number, a closed bracket or
+   quotation mark, any punctuation (house ruling, 2026-11-30; the core spec
+   allows MVS between non-Mongolian characters and a suffix). With nothing,
+   whitespace or an opening bracket or quotation mark before it, look for the
+   missing word. Before anything else MVS needs a Mongolian letter (or digit)
+   on its left, and it always needs a Mongolian letter on its right: new-model
+   fonts draw a bare MVS as a visible mark (`encoding-model.md`).
 3. **FVS immediately follows its base letter**, never doubled, never after
    ZWJ. Validate (letter, FVS) pairs against mongfontbuilder's Hudum (MNG)
    locale: `fvsStatus` in `@gege-mn/mongol-bichig` (0.3.1+). Unicode 18.0's

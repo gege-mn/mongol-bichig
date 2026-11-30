@@ -142,6 +142,7 @@ Vertical text: the whole block is `vo=R` in UTR #50 — correct CSS is
 |---|---|
 | stem + U+202F + suffix | identical glyph stream to the MVS version (`nbspace` + `mvs.ignored` + particle forms) |
 | stem + U+180E + suffix | same — byte-identical |
+| U+180E + suffix after a digit, a character the font lacks, or nothing | the same forms as after a stem. Measured on 3.103, 2026-11-30, ᠤᠨ and ᠶᠢᠨ |
 | stem + U+0020 + suffix | space + suffix in **word-initial** form — visibly a separate word |
 | chachlag (U+180E + final a/e) | `mvs.narrow` + isolated-form vowel — the legitimate case |
 | bare U+180E | **visible `mvs`** (adv 770; `mvs.nominal`, adv 389, at 3.002) |

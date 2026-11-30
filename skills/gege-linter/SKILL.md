@@ -1,6 +1,6 @@
 ---
 name: gege-linter
-description: Lint and fix traditional Mongolian script (Mongol bichig) text with the @gege-mn/gege-linter library and CLI — flags legacy NNBSP suffix connectors, broken MVS/FVS placement, PUA leftovers, wrong-block look-alike letters, stray ZWJ/ZWNJ, unknown suffixes, and compatibility/vertical presentation-form punctuation, with mechanical fixes. Use when validating or fixing Mongol bichig (U+1800–18AF) text in files, string constants, or CI; when integrating Mongolian text validation into an app; or when a user reports "invisible" Mongolian encoding bugs.
+description: Lint and fix traditional Mongolian script (Mongol bichig) text with the @gege-mn/gege-linter library and CLI — flags legacy NNBSP suffix connectors, broken MVS/FVS placement, PUA leftovers, wrong-block look-alike letters, stray ZWJ/ZWNJ, unknown suffixes, suffixes after a plain space, and compatibility/vertical presentation-form punctuation, with mechanical fixes. Use when validating or fixing Mongol bichig (U+1800–18AF) text in files, string constants, or CI; when integrating Mongolian text validation into an app; or when a user reports "invisible" Mongolian encoding bugs.
 license: MIT
 ---
 
@@ -99,7 +99,8 @@ that band. `no-pua` offers the same reading as a fix, run by run.
 
 | Rule | Code | Severity | Flags | Fix |
 |---|---|---|---|---|
-| `mvs-context` | GL0201 | error | MVS not between two Mongolian letters | — |
+| `mvs-context` | GL0201 | error | MVS that is neither before a known suffix nor, after a Mongolian letter or digit, before a Mongolian letter such as the separated a/e. Before a known suffix anything may come first: a Latin or Cyrillic word, a number, a closed bracket or quotation mark, punctuation (gege-linter 0.14.0+; house ruling, see `encoding-model.md`) | — |
+| `mvs-context` | GL0202 | info | MVS + a known suffix with nothing, whitespace or an opening bracket or quotation mark before it; the word may be in the piece of text before (0.14.0+; a GL0201 error until then) | — |
 | `fvs-placement` | GL0301–03 | error | FVS1–4 not immediately after a Mongolian letter (doubling included) | — |
 | `no-pua` | GL0401 | error | Private Use Area code points (Menksoft-era glyph text), one diagnostic per run | the Unicode reading, for a run inside Menksoft's Hudum band |
 | `detached-suffix` | GL1201 | error | a connector before the habitual -даг/-дэг, which is always attached to the verb | the attached form |
@@ -108,12 +109,14 @@ that band. `no-pua` offers the same reading as a fix, run by run.
 | `zwj-zwnj` | GL0601–02 | warning | ZWJ/ZWNJ **between** two Mongolian letters | — |
 | `nnbsp-legacy` | GL0101–02 | warning | NNBSP suffix connector (pre-16.0 model) | MVS (U+180E) |
 | `unknown-suffix` | GL0801–03 | warning | connector-joined letter run not in the suffix dictionary; a run that *is* a separate word is named as one | the dictionary sequence when only a stray FVS breaks the match; a plain space when a whole word follows an MVS |
+| `space-before-suffix` | GL1301 | warning | a known suffix after a bichig word and a plain space (U+0020) instead of a connector. Particles other than ᠴᠤ/ᠴᠦ, ᠬᠢ/ᠬᠢᠨ and the words that take a space (ᠤᠤ, ᠦᠭᠡᠢ…) are never reported | MVS |
 | `doubled-ae` | GL1001 | warning | adjacent ᠠᠠ / ᠡᠡ — long a/e take the γ/g hiatus, never a doubled vowel | **none** — the reflexive wants ᠢᠶᠠᠨ/ᠢᠶᠡᠨ, the vocative a single ᠠ/ᠡ and a space |
 | `ii-before-final-ae` | GL1401 | warning | ᠢᠢ before a separated final ᠠ/ᠡ (MVS or NNBSP) — the i-glide is ᠢᠶ (Сумъяа `sumiy-a`); the two draw the same | ᠢᠶ |
 | `fvs-unregistered` | GL1501–02 | warning | an FVS after a Hudum letter that selects no Hudum form in that position (mongol-bichig `fvsStatus`); GL1502 when only Todo, Sibe, Manchu or Ali Gali registers it | — |
 | `undotted-sha` | GL1601 | warning | ᠱ directly before ᠢ with no selector: the font draws it dotless, like ᠰ, so жишээ reads as if spelled with s (mongol-bichig `undottedSha`; gege-linter 0.13.0+) | ᠱ + FVS2 (U+180C) |
 | `compat-punctuation` | GL1101–03 | warning | punctuation encoded as a presentation form: Vertical Forms (U+FE10–FE1F), CJK Compatibility Forms (U+FE30–FE4F), Small Form Variants (U+FE50–FE6F) — GB 18030 / CNS 11643 round-trip characters, never for interchange | the native ᠂ ᠃ ᠁ for comma/full stop/ellipsis, ？ for the question mark (UTN #57 Table 1), ASCII `!` for the exclamation, the nominal character otherwise |
 | `non-initial-o` | GL0701 | info | O/Ö past the first syllable (heuristic; native exceptions exist) | U/Ü, only in the few words a reader has ruled on |
+| `space-before-suffix` | GL1302 | info | the same for a suffix that is also a word (ᠪᠠᠷ бар, ᠨᠠᠷ нар, ᠲᠠᠢ тай…); and, from 0.14.0, a suffix after a plain space where a Latin word or a number that stands alone, or a closed bracket or quotation mark, is right before it. Not after addresses, handles, file names, list markers or smileys, nor in text mostly in Latin script; one-letter suffixes after Latin are left alone | **none** — the text cannot say whether a suffix or a word is meant |
 | `compat-punctuation` | GL1104 | info | U+3001/U+3002 (and halfwidth U+FF61/U+FF64) in Hudum text — core spec 13.5 gives these to Todo and Sibe | ᠂ / ᠃ |
 
 At a **word boundary** a joiner is legitimate and `zwj-zwnj` says nothing: the

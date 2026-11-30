@@ -139,6 +139,13 @@ of 2026-07.
   after ZWJ showed as a box in fonts made to the Chinese standard. See
   "Abbreviations and numbers" in `references/national-rule.md` and "ZWJ / ZWNJ
   / nirugu" in `references/encoding-model.md`.
+- MVS before a known suffix is never an error, and a plain space before one
+  after a Latin word, a number, or a closed bracket or quotation mark is only a
+  hint (2026-11-30): the repository owner's ruling. That MVS may appear between
+  non-Mongolian characters and a suffix is the core spec's (§13.5); how far
+  that goes is the house's. The shapes were measured with hb-shape on Noto
+  Sans Mongolian 3.103. See "What may precede a suffix's MVS" in
+  `references/encoding-model.md`.
 
 ## Downstream research
 
