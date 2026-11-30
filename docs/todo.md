@@ -2,23 +2,15 @@
 
 Parked work and pending releases, newest first. A line here is not approval to start it.
 
-- **2026-12-01 — After 0.5.0 is published.** It carries the registry without `ner` and `/search`.
-  gege-linter 0.15.0 depends on it (`^0.5.0`) and is published after it; gege-converter is still on
-  `^0.4.0`, and no caret range reaches a new 0.x minor.
-- **2026-11-30 — gege-linter 0.14.0 here.** The skill files and documents follow it; `package.json`
-  is still on `^0.13.0`. 0.14.0 is on npm, but was under pnpm's minimum release age, and
-  `pnpm add` gets round that by writing a `minimumReleaseAgeExclude` into `pnpm-workspace.yaml`.
-  From 2026-12-02: `pnpm add -D @gege-mn/gege-linter@^0.14.0` (no exclusion should appear), then
+- **2026-12-01 — gege-converter's range.** It is on `^0.4.0`, and no caret range reaches a new 0.x
+  minor; raise it to `^0.5.0` with its next release. 0.5.0 and gege-linter 0.15.0 are published.
+- **2026-12-01 — gege-linter 0.15.0 here.** The skill files and documents follow 0.14.0;
+  `package.json` is still on `^0.13.0`, as 0.15.0 is under pnpm's minimum release age and `pnpm add`
+  gets round that by writing a `minimumReleaseAgeExclude` into `pnpm-workspace.yaml`. From
+  2026-12-03: `pnpm add -D @gege-mn/gege-linter@^0.15.0` (no exclusion should appear), then
   `pnpm run build:review` (the review page bundles the linter), the checks, and commit all three.
-- **2026-11-28 — Review and publish 0.5.0 (`/search`).** Built, audited and pushed to `main`
-  (commits `c1907e9`, `72ec34b`, `0087722`); waits for the owner's review and OTP.
-  1. Review: `git diff f357624..0087722 -- src/search.ts src/shape.ts` and
-     `skills/mongol-bichig/references/search.md` (what the key merges, what it ignores, recipes).
-  2. Optional re-checks: `pnpm run build && pnpm run test`;
-     `node scripts/search-oracle.mjs --words ../gege-toli/data/words` (expects 100% / 99.78%);
-     `node scripts/search-oracle-scripts.mjs` (Todo, Sibe, Manchu, Ali Gali).
-  3. `pnpm pack --dry-run`: `dist/search.*`, `dist/shape.*`, `dist/data/hudum.*`,
-     `dist/data/scripts.*` are in it.
-  4. `pnpm publish` with the OTP (`prepublishOnly` runs build, typecheck and test).
-  5. Then gege-pub: its `docs/todo.md` item "Search by shape" is the brief for the agent that
-     adds the `shape` column. That line is uncommitted on gege-pub's `feat/groups-g2`.
+- **2026-11-28 — `/search` is in 0.5.0, published 2026-12-01.** Still open: the owner's review (`git
+  diff f357624..0087722 -- src/search.ts src/shape.ts`, and
+  `skills/mongol-bichig/references/search.md`: what the key merges, what it ignores, recipes), and
+  gege-pub: its `docs/todo.md` item "Search by shape" is the brief for the agent that adds the
+  `shape` column. That line is uncommitted on gege-pub's `feat/groups-g2`.
